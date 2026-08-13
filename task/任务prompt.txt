@@ -1,0 +1,11 @@
+你是对象存储平台的日志工程师。账单争议调查需要回放一段回源请求，但现有归档只有若干gzip分片，目录中还有一个缺失分片。请根据本次归档材料重建可按Range读取的日志文件，并把缺片和汇总结果交给值班负责人。
+
+先阅读`input_data/README.md`、`input_data/data/segment_catalog.csv`和`input_data/data/range_policy.json`。目录CSV规定分片顺序、节点、窗口、序号范围和可用状态，策略文件规定重建文件名、字节区间语义、缺片原因与交付路径。`input_data/origin_segments`包含仍可读取的gzip分片，`input_data/starter/rebuild_origin_index.mjs`是脚本骨架。
+
+在输入目录同级创建`output/rebuild_origin_index.mjs`。脚本使用Node.js标准库读取目录和策略，只解压状态为present的分片。每条NDJSON都要能解析，序号、节点和请求标识应与目录及分片内容一致。状态为missing的目录行不能补造记录，应写入缺片清单并保留策略中的原因。
+
+按目录物理行顺序拼接可用分片，保留分片内部行序和每行结束换行，写出策略指定的重建NDJSON。以未压缩后的UTF-8字节计算每个分片在重建文件中的左闭右开区间，使相邻区间首尾相接并覆盖整个文件。
+
+生成分片索引、Range清单和缺片清单。分片索引应记录压缩与未压缩字节数、行数、序号边界、缓存未命中数、回源错误数和Range；Range清单应记录连续编号、分片、文件、字节边界、行数和序号范围。
+
+最后生成`output/reconstruction_report.json`，汇总目录分片数、可用与缺失分片数、重建行数、未压缩字节数、缓存未命中数、回源错误数、响应字节总量和最大回源耗时。所有结果必须来自当前目录、gzip和策略，不得补写缺失分片或按分片编号写死结果。

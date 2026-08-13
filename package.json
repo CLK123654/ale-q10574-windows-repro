@@ -1,0 +1,8 @@
+{
+  "name": "node-origin-log-range-rebuild",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verification/verify.mjs"
+  }
+}
